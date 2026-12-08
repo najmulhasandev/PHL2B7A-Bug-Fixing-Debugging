@@ -9,7 +9,7 @@ Bug-fixed version of **CourseMaster**, an e-learning platform with a React front
 
 Both projects were imported with `git subtree`. The original upstream commits are kept unchanged. Each bug fix is its own commit and references its bug ID.
 
-Full bug report with reproduction steps: https://docs.google.com/document/d/1wiiVVfACGmovDPR-u_f4t6axQDX35RhBHxxPkkH3OJ0/edit
+Full bug report with reproduction steps: https://docs.google.com/document/d/1wiiVVfACGmovDPR-u_f4t6axQDX35RhBHxxPkkH3OJ0/edit?usp=sharing
 
 ## Run locally
 

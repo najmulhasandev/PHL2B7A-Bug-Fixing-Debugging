@@ -1,12 +1,28 @@
 const AssignmentSubmission = require("../models/AssignmentSubmission");
 const Enrollment = require("../models/Enrollment");
+const Course = require("../models/Course");
 
 const submitAssignment = async (studentId, payload) => {
-  const { courseId, lessonId, answerType, answer } = payload;
+  const { courseId, lessonId, answerType } = payload;
+  const answer = typeof payload.answer === "string" ? payload.answer.trim() : "";
+
+  if (!["text", "link"].includes(answerType)) throw new Error("answerType must be 'text' or 'link'");
+  if (!answer) throw new Error("Answer cannot be empty");
+  if (answerType === "link" && !/^https?:\/\/\S+$/i.test(answer)) {
+    throw new Error("Please submit a valid http(s) link");
+  }
 
   // ensure student enrolled
   const enrolled = await Enrollment.findOne({ student: studentId, course: courseId });
   if (!enrolled) throw new Error("You are not enrolled in this course");
+
+  // ensure the lesson belongs to this course
+  const course = await Course.findById(courseId);
+  if (!course) throw new Error("Course not found");
+  const lessonExists = course.syllabus.some((mod) =>
+    (mod.lessons || []).some((l) => String(l._id) === String(lessonId))
+  );
+  if (!lessonExists) throw new Error("Lesson not found in this course");
 
   const submission = await AssignmentSubmission.create({
     student: studentId,

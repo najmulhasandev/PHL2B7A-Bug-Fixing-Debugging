@@ -75,14 +75,21 @@ const getAssignments = async (query = {}) => {
 // review/update an assignment submission (admin)
 const reviewAssignment = async (id, payload, adminId) => {
   const { reviewNotes, grade, status } = payload;
+  if (typeof status !== "undefined" && !["submitted", "reviewed"].includes(status)) {
+    throw new Error("Invalid status");
+  }
+  if (typeof grade !== "undefined" && grade !== null) {
+    const g = Number(grade);
+    if (!Number.isFinite(g) || g < 0 || g > 100) throw new Error("Grade must be a number between 0 and 100");
+  }
 
   const update = {};
   if (typeof status !== "undefined") update.status = status;
   if (typeof reviewNotes !== "undefined") update.reviewNotes = reviewNotes;
-  if (typeof grade !== "undefined") update.grade = grade;
+  if (typeof grade !== "undefined" && grade !== null) update.grade = Number(grade);
   if (adminId) update.reviewer = adminId;
 
-  const submission = await AssignmentSubmission.findByIdAndUpdate(id, update, { new: true })
+  const submission = await AssignmentSubmission.findByIdAndUpdate(id, update, { new: true, runValidators: true })
     .populate("student", "name email")
     .populate("course", "title")
     .populate("reviewer", "name");

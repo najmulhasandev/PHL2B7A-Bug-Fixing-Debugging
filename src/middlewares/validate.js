@@ -7,7 +7,10 @@ const validate = (schema) => (req, res, next) => {
   } catch (err) {
     return res.status(400).json({
       message: "Validation error",
-      errors: err.errors,
+      errors: (err.issues || err.errors || []).map((i) => ({
+        field: Array.isArray(i.path) ? i.path.join(".") : i.path,
+        message: i.message,
+      })),
     });
   }
 };

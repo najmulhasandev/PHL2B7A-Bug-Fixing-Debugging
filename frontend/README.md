@@ -1,154 +1,95 @@
-# CourseMaster - Frontend
-Live Link: https://course-master4981.netlify.app/
+# CourseMaster — Frontend
 
-Video link: https://drive.google.com/file/d/1vjMrBxr0-7xqjxMX2EBEBw30D_av1pOu/view
+React frontend for **CourseMaster**, an e-learning platform. Students browse and enroll in courses, watch lessons, submit assignments and take quizzes. Admins manage courses, enrollments, assignment reviews and analytics.
 
-A modern E-learning platform frontend built with React, Redux Toolkit, and Tailwind CSS.
+- Upstream live demo: https://course-master4981.netlify.app/
+- Upstream walkthrough video: https://drive.google.com/file/d/1vjMrBxr0-7xqjxMX2EBEBw30D_av1pOu/view
 
-Admin email: admin@coursemaster.com
-Pass: admin123
+## Tech stack
 
-## Project Name & Description
+- React 19 + Vite
+- Redux Toolkit
+- React Router DOM
+- Tailwind CSS + DaisyUI
+- Axios
 
-**CourseMaster** is a full-featured E-learning platform where students can browse, purchase, and consume courses. The frontend provides an intuitive interface for students to enroll in courses, watch video lectures, complete assignments, and take quizzes. Administrators can manage courses, track enrollments, review assignments, and view analytics through a dedicated admin dashboard.
+## Setup
 
-This is the frontend application of the CourseMaster platform, built with modern React technologies and responsive design principles.
-
-## Technology Stack
-
-- **React 19** - UI library
-- **Vite** - Build tool and dev server
-- **Redux Toolkit** - State management
-- **React Router DOM** - Routing
-- **Tailwind CSS + DaisyUI** - Styling
-- **Axios** - HTTP client
-
-## Installation
-
-1. Clone the repository
-2. Navigate to the frontend directory:
-   ```bash
-   cd course-master-frontend
-   ```
-
-3. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-4. Create a `.env` file in the root directory (see `.env.example`)
-
-5. Start the development server:
-   ```bash
-   npm run dev
-   ```
-
-6. Build for production:
-   ```bash
-   npm run build
-   ```
-
-## Environment Variables
-
-Create a `.env` file in the root directory with the following variables (see `.env.example` for reference):
-
-```env
-# Backend API Base URL
-VITE_API_BASE_URL=http://localhost:5000/api
-# For production, use your deployed backend URL:
-# VITE_API_BASE_URL=http://localhost:5000/api/api
+```bash
+npm ci
+cp .env.example .env    # then set VITE_API_BASE_URL
+npm run dev             # http://localhost:5173
 ```
 
-**Required Variables:**
-- `VITE_API_BASE_URL` - The base URL of the backend API (required)
+Other scripts:
 
-## Project Structure
+| Command | Purpose |
+|---|---|
+| `npm run build` | Production build to `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run lint` | ESLint |
+
+### Environment variables
+
+| Variable | Required | Example |
+|---|---|---|
+| `VITE_API_BASE_URL` | yes | `http://localhost:5000/api` |
+
+For production, point it at your deployed backend, including the `/api` suffix.
+
+### Test accounts
+
+Run `npm run seed` in `backend/` to create local development accounts. The seed script prints their credentials. Don't reuse them on a public deployment.
+
+## Project structure
 
 ```
 src/
-├── components/          # Reusable UI components
-│   ├── CourseCard/     # Course listing components
-│   └── shared/         # Shared components (Navbar, Footer, Logo)
-├── layouts/            # Layout components
-├── pages/              # Page components
-│   ├── admin/          # Admin dashboard pages
-│   ├── CoursePlayer/   # Course video player
-│   ├── CousrseDetails/ # Course details page
-│   ├── Home/           # Home page with course listing
-│   ├── Login/          # Login page
-│   ├── Register/       # Registration page
-│   └── student/        # Student dashboard
-├── routes/              # Route protection components
-├── services/           # API service functions
-├── store/              # Redux store and slices
-└── utils/              # Utility functions
+├── components/        # CourseCard, Home sections, shared Navbar/Footer/Logo
+├── layouts/           # Page layouts
+├── pages/
+│   ├── admin/         # Admin dashboard pages
+│   ├── CoursePlayer/  # Lesson player
+│   ├── CousrseDetails/# Course details
+│   ├── Home/          # Course listing
+│   ├── Login/         # Login
+│   ├── Register/      # Registration
+│   └── student/       # Student dashboard
+├── routes/            # ProtectedRoute
+├── services/          # Axios instance and API calls
+├── store/             # Redux store and slices
+└── utils/             # Token helpers
 ```
+
+## Authentication flow
+
+1. Login/register stores the JWT in `localStorage` under `token` (`utils/auth.js`).
+2. The Axios interceptor sends `Authorization: Bearer <token>` (`services/api.js`).
+3. `ProtectedRoute` verifies the token with `GET /auth/me`. If verification fails, it clears the token and redirects to `/login`.
 
 ## Features
 
-### Public Features
-- Browse courses with pagination, search, sorting, and filtering
-- View detailed course information
-- User registration and login
+**Public:** course listing with search, sort, filter and pagination; course details; register and login.
 
-### Student Features
-- Enroll in courses
-- Watch video lectures (YouTube integration)
-- Mark lessons as complete
-- Track learning progress
-- Submit assignments (text or Google Drive links)
-- Take quizzes with immediate score feedback
-- View enrolled courses dashboard
+**Student:** enroll in courses; YouTube lesson player; mark lessons complete; track progress; submit assignments (text or link); take quizzes and see scores immediately.
 
-### Admin Features
-- Create, update, and delete courses
-- Add course syllabus (modules, lessons, videos, assignments, quizzes)
-- Manage course batches
-- View all enrollments
-- Review and grade student assignments
-- Filter enrollments by course/student
-- Filter assignments by status
+**Admin:** create, update and delete courses and syllabus; manage batches; view enrollments; review and grade assignments; manage users; view analytics.
 
-## API Integration
-
-The frontend communicates with the backend API. All API endpoints are documented in the backend README.
-
-### Key API Endpoints Used:
-
-- **Authentication**: `/api/auth/register`, `/api/auth/login`, `/api/auth/me`
-- **Courses**: `/api/courses` (GET all, GET by ID)
-- **Enrollments**: `/api/enrollments/:courseId` (POST), `/api/enrollments/my` (GET)
-- **Assignments**: `/api/assignments/submit` (POST), `/api/assignments/my` (GET), `/api/assignments/stats` (GET)
-- **Quizzes**: `/api/quizzes/submit` (POST), `/api/quizzes/my` (GET), `/api/quizzes/stats` (GET)
-- **Admin**: `/api/admin/courses`, `/api/admin/enrollments`, `/api/admin/assignments`, `/api/admin/analytics`
-
-For complete API documentation with request/response formats, see [courseMaster_Backend/README.md](../courseMaster_Backend/README.md).
-
-## Development
-
-- Development server runs on `http://localhost:5173` (default Vite port)
-- Hot Module Replacement (HMR) is enabled
-- ESLint is configured for code quality
+The API reference is in [`../backend/README.md`](../backend/README.md#api-reference).
 
 ## Deployment
 
-The frontend can be deployed to:
-- **Netlify**
-
+The app is a static SPA. `vercel.json` rewrites every route to `index.html`, and Netlify needs the equivalent redirect rule. Set `VITE_API_BASE_URL` in the hosting provider's environment before you build.
 
 ---
 
-## Bug Fix Summary (Kaizen Bug Fixing & Debugging assignment — Najmul Hasan)
+## Bug fix summary
 
-| ID | Issue | Fix |
-|----|-------|-----|
-| BUG-012 | Token saved under `user_token` but read from `token` — user never stays logged in | `saveToken` writes `token`; API sends `Authorization: Bearer <token>` |
-| BUG-013 | `fetchMyEnrollments` stored `action.payload.data` (undefined) — student dashboard enrollments empty/crash | Store the payload array (defaults to `[]`) |
-| BUG-014 | `ProtectedRoute` could be bypassed with `?bypass=true` / `localStorage.dev_bypass`, and allowed access when token verification failed | Bypass removed; failed verification clears token and redirects to `/login` |
-| BUG-015 | Login page shipped hard-coded JWTs and a "Dev Bypass" panel (plus Navbar links) granting student/admin portal access | Panel and bypass links removed |
+| ID | Issue | Fix | Files |
+|---|---|---|---|
+| BUG-012 | Token was saved under `user_token` but read from `token`, so the user never stayed logged in. The API also sent the raw token with no `Bearer` prefix. | `saveToken` writes `token`; the interceptor sends `Bearer <token>` | `utils/auth.js`, `services/api.js` |
+| BUG-013 | `fetchMyEnrollments` stored `action.payload.data`, which was `undefined`. The student dashboard was empty or crashed. | Store the payload array, defaulting to `[]` | `store/slices/enrollmentSlice.js` |
+| BUG-014 | `ProtectedRoute` could be bypassed with `?bypass=true` or `localStorage.dev_bypass`. It also allowed access when token verification failed. | Bypass removed; failed verification clears the token and redirects to `/login` | `routes/ProtectedRoute.jsx` |
+| BUG-015 | The login page shipped hard-coded JWTs and a "Dev Bypass" panel granting student and admin portal access. The Navbar had matching links. | Panel and links removed | `pages/Login/Login.jsx`, `components/shared/Navbar.jsx` |
 
-### Environment
-```
-VITE_API_BASE_URL=http://localhost:5000/api
-```
-Verified with `npm run build` (Vite production build succeeds) and ESLint on changed files.
+Verified with `npm run build`. ESLint reports no new errors in the changed files; the upstream codebase still has pre-existing lint errors outside this assignment's scope.

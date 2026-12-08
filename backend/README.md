@@ -426,7 +426,13 @@ Full report with reproduction steps: see the Google Docs bug report submitted wi
 | BUG-009 | Admin assignments `?courseId=` filter ignored (controller dropped query; service used non-existent `courseId` field) | Pass `req.query`; filter on `course` |
 | BUG-010 | Validation errors returned `errors: undefined` (Zod v4 uses `issues`) | Map `err.issues` to `{ field, message }` |
 | BUG-011 | `.env.example` contained frontend variables instead of backend ones | Replaced with correct backend variables |
+| BUG-016 | Role and ban status trusted from a 30-day JWT — demoted admins kept admin access, banned/deleted users kept API access | `authMiddleware` loads the current user (role, isBanned) from the DB on every request |
+| BUG-017 | Course search passed raw user input as a regex — `?search=react(` produced an invalid regex (and allowed regex injection) | Escape regex metacharacters, trim, cap length |
+| BUG-018 | Assignment review accepted any `status` and any `grade` (e.g. `"hacked"`, `500`) — `findByIdAndUpdate` skipped validators | Validate status enum and grade 0–100; `runValidators: true` |
+| BUG-019 | Courses could have a negative price; course updates bypassed schema validation | `min: 0` on price; `runValidators: true` on update |
+| BUG-020 | Assignment submission accepted blank answers, non-URL "links", and lessons that don't belong to the course | Trim + required answer, http(s) check for links, lesson-in-course check |
+| BUG-021 | Deleting a course or user left orphaned enrollments/submissions, inflating analytics | Cascade delete enrollments, assignment and quiz submissions |
 | — | Custom middleware overwrote `Access-Control-Allow-Methods` to `GET, POST` | Removed; `cors()` configured explicitly (not user-reproducible — `cors()` already answers preflight first) |
 
 ### Verification
-Fixes were exercised against the real Express app using `supertest` with Mongoose model methods stubbed (no MongoDB instance was available in the test environment): 18/18 checks pass after the fixes; 13 of them fail on the original code.
+Fixes were exercised against the real Express app using `supertest` with Mongoose model methods stubbed (no MongoDB instance was available in the test environment): 32/32 checks pass after the fixes; 26 of them fail on the original code.

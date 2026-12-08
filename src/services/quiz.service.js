@@ -4,6 +4,7 @@ const QuizSubmission = require("../models/QuizSubmission");
 
 const submitQuiz = async (studentId, payload) => {
   const { courseId, lessonId, answers } = payload;
+  if (!Array.isArray(answers)) throw new Error("answers must be an array");
   // answers = [selectedIndex, selectedIndex, ...]
 
   const enrolled = await Enrollment.findOne({ student: studentId, course: courseId });
@@ -30,8 +31,7 @@ const submitQuiz = async (studentId, payload) => {
   });
 
   const total = quiz.length;
-  // Code-4 bug: multiplied by 10 instead of 100
-  const percent = Math.round((score / total) * 10);
+  const percent = Math.round((score / total) * 100);
 
   // Check if student already submitted this quiz (optional - allow retakes)
   // If you want to prevent duplicates, uncomment the following:

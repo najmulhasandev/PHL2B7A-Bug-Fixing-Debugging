@@ -406,3 +406,27 @@ The backend is deployed on **Vercel**. Make sure to set all environment variable
 - Uses `nodemon` for auto-restart during development
 - MongoDB connection is handled via Mongoose
 
+
+---
+
+## Bug Fix Summary (Kaizen Bug Fixing & Debugging assignment — Najmul Hasan)
+
+Full report with reproduction steps: see the Google Docs bug report submitted with this assignment.
+
+| ID | Issue | Fix |
+|----|-------|-----|
+| BUG-001 | Login compared plaintext password to bcrypt hash — every login failed | `bcrypt.compare` in `auth.service.login` |
+| BUG-002 | `authMiddleware` called `next()` on invalid/expired JWT → handlers crashed on `req.user.id` | Return `401 Invalid or expired token` |
+| BUG-003 | Enrollment check inverted — new enrollments rejected as "Already enrolled", duplicates allowed through | Corrected condition in `enrollment.service.enrollCourse` |
+| BUG-004 | Quiz percent multiplied by 10 (2/2 = 10%) | Multiply by 100; validate `answers` is an array |
+| BUG-005 | `enrollment.save()` not awaited in `completeLesson` — response sent before persistence, save errors unhandled | `await enrollment.save()` |
+| BUG-006 | Any logged-in user could mark lessons complete on another student's enrollment (IDOR) | Ownership check against `req.user.id`; `lessonId` required |
+| BUG-007 | Documented admin-key registration not implemented; service trusted client-supplied `role` | Role derived server-side only; `adminKey` validated against `ADMIN_REGISTRATION_KEY` |
+| BUG-008 | Banned users could still log in and use their token | Ban enforced in `login` and `getMe` |
+| BUG-009 | Admin assignments `?courseId=` filter ignored (controller dropped query; service used non-existent `courseId` field) | Pass `req.query`; filter on `course` |
+| BUG-010 | Validation errors returned `errors: undefined` (Zod v4 uses `issues`) | Map `err.issues` to `{ field, message }` |
+| BUG-011 | `.env.example` contained frontend variables instead of backend ones | Replaced with correct backend variables |
+| — | Custom middleware overwrote `Access-Control-Allow-Methods` to `GET, POST` | Removed; `cors()` configured explicitly (not user-reproducible — `cors()` already answers preflight first) |
+
+### Verification
+Fixes were exercised against the real Express app using `supertest` with Mongoose model methods stubbed (no MongoDB instance was available in the test environment): 18/18 checks pass after the fixes; 13 of them fail on the original code.

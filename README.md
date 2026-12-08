@@ -135,3 +135,20 @@ For complete API documentation with request/response formats, see [courseMaster_
 The frontend can be deployed to:
 - **Netlify**
 
+
+---
+
+## Bug Fix Summary (Kaizen Bug Fixing & Debugging assignment — Najmul Hasan)
+
+| ID | Issue | Fix |
+|----|-------|-----|
+| BUG-012 | Token saved under `user_token` but read from `token` — user never stays logged in | `saveToken` writes `token`; API sends `Authorization: Bearer <token>` |
+| BUG-013 | `fetchMyEnrollments` stored `action.payload.data` (undefined) — student dashboard enrollments empty/crash | Store the payload array (defaults to `[]`) |
+| BUG-014 | `ProtectedRoute` could be bypassed with `?bypass=true` / `localStorage.dev_bypass`, and allowed access when token verification failed | Bypass removed; failed verification clears token and redirects to `/login` |
+| BUG-015 | Login page shipped hard-coded JWTs and a "Dev Bypass" panel (plus Navbar links) granting student/admin portal access | Panel and bypass links removed |
+
+### Environment
+```
+VITE_API_BASE_URL=http://localhost:5000/api
+```
+Verified with `npm run build` (Vite production build succeeds) and ESLint on changed files.
